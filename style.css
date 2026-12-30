@@ -36,18 +36,9 @@ body {
 .brand h1 { margin: 0; font-size: 18px; letter-spacing: 2px; color: #b3202c; white-space: nowrap; }
 .brand p { margin: 0; color: #666d76; font-size: 12px; }
 
-/* New Booking: big floating button above the bottom nav on mobile */
-#newBookingBtn {
-  position: fixed;
-  right: 14px;
-  bottom: calc(72px + env(safe-area-inset-bottom));
-  z-index: 45;
-  min-height: 52px;
-  padding: 13px 20px;
-  border-radius: 28px;
-  font-size: 16px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.22);
-}
+/* Header New Booking is desktop-only; on mobile the center + in the
+   bottom bar does this job, so nothing floats over cabin cards. */
+#newBookingBtn { display: none; }
 
 .demo-strip {
   background: #fff4d6;
@@ -58,37 +49,96 @@ body {
   text-align: center;
 }
 
-/* ---------- bottom navigation (mobile) ---------- */
-.tabs {
+/* ---------- top tabs: desktop only ---------- */
+.tabs { display: none; }
+
+/* ---------- bottom navigation (mobile): app-style bar ---------- */
+.bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-  display: flex;
+  display: flex; align-items: stretch;
   background: #ffffff;
   border-top: 1px solid #e2e4e7;
+  box-shadow: 0 -2px 12px rgba(0,0,0,.07);
   padding-bottom: env(safe-area-inset-bottom);
 }
-.tabs button {
-  flex: 1 1 0;
-  min-width: 0;
-  background: none;
-  border: none;
-  border-top: 3px solid transparent;
-  color: #555b63;
-  min-height: 58px;
-  padding: 8px 2px 10px;
-  font-size: 11px;
-  font-weight: 600;
+.bn-item {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px;
+  background: none; border: none;
+  min-height: 62px;
+  padding: 7px 2px 8px;
+  color: #7a8089;
+  font-family: inherit;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-tap-highlight-color: transparent;
 }
-.tabs button.active { color: #b3202c; border-top-color: #b3202c; background: #fdf2f2; }
+.bn-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 28px; border-radius: 15px;
+}
+.bn-icon svg { width: 23px; height: 23px; display: block; }
+.bn-label {
+  font-size: 11px; font-weight: 600; line-height: 1.1;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bn-item.active { color: #b3202c; }
+.bn-item.active .bn-icon { background: #fdecec; }
+.bn-item:active .bn-icon { background: #f6e3e4; }
+
+/* center New Booking: raised red circle */
+.bn-center { justify-content: flex-end; }
+.bn-plus {
+  display: flex; align-items: center; justify-content: center;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: #b3202c; color: #ffffff;
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(179,32,44,.35);
+  margin-top: -26px;
+}
+.bn-plus svg { width: 26px; height: 26px; display: block; }
+.bn-center .bn-label { color: #b3202c; margin-top: 2px; }
+.bn-center:active .bn-plus { background: #9c1b26; }
+
+/* ---------- More sheet (mobile) ---------- */
+.more-backdrop {
+  position: fixed; inset: 0; z-index: 48;
+  background: rgba(20,20,22,.5);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.more-backdrop[hidden] { display: none; }
+.more-panel {
+  background: #ffffff; width: 100%; max-width: 560px;
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.more-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 17px; font-weight: 700; padding: 10px 2px 8px;
+}
+.more-row {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; min-height: 58px;
+  background: none; border: none; border-top: 1px solid #eceef1;
+  padding: 10px 4px;
+  font-family: inherit; font-size: 16px; font-weight: 600; color: #1f2328;
+  text-align: left; cursor: pointer;
+}
+.more-row:active { background: #fdf2f2; }
+.more-row.active { color: #b3202c; }
+.more-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; flex: 0 0 42px;
+  background: #f4f4f5; border-radius: 50%; color: #555b63;
+}
+.more-row.active .more-icon { background: #fdecec; color: #b3202c; }
+.more-icon svg { width: 22px; height: 22px; display: block; }
 
 main {
   max-width: 1100px;
   margin: 0 auto;
-  /* room for floating button + bottom nav so nothing is hidden */
-  padding: 14px 12px calc(150px + env(safe-area-inset-bottom));
+  /* room for the bottom nav (62px + raised center button) */
+  padding: 14px 12px calc(104px + env(safe-area-inset-bottom));
 }
 
 .page { display: none; }
@@ -332,20 +382,26 @@ label { display: block; margin-bottom: 14px; color: #3c4249; font-size: 14px; fo
   .topbar { padding: 12px 20px; }
   .brand h1 { font-size: 20px; }
   #newBookingBtn {
-    position: static; min-height: 46px; padding: 10px 18px;
-    border-radius: 8px; font-size: 15px; box-shadow: none;
+    display: inline-block;
+    min-height: 46px; padding: 10px 18px;
+    border-radius: 8px; font-size: 15px;
   }
+  .bottom-nav, .more-backdrop { display: none !important; }
   .tabs {
-    position: static;
+    display: flex;
+    background: #ffffff;
     padding: 0 14px;
-    border-top: none; border-bottom: 1px solid #e2e4e7;
+    border-bottom: 1px solid #e2e4e7;
   }
   .tabs button {
-    flex: 0 0 auto; min-height: 0;
-    padding: 13px 16px; font-size: 15px;
-    border-top: none; border-bottom: 3px solid transparent;
+    flex: 0 0 auto; min-width: 0;
+    background: none; border: none;
+    border-bottom: 3px solid transparent;
+    color: #555b63;
+    padding: 13px 16px; font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
   }
-  .tabs button.active { border-bottom-color: #b3202c; background: none; }
+  .tabs button.active { color: #b3202c; border-bottom-color: #b3202c; }
   main { padding: 20px 16px 60px; }
   .section-head { flex-direction: row; align-items: center; justify-content: space-between; }
   #customerSearch { width: 280px; }

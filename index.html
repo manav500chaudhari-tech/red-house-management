@@ -31,6 +31,52 @@
   <button type="button" data-page="settings">Settings</button>
 </nav>
 
+<!-- Bottom navigation (mobile only) -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Main">
+  <button type="button" class="bn-item active" data-bottom-page="dashboard">
+    <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>
+    <span class="bn-label">Home</span>
+  </button>
+  <button type="button" class="bn-item" data-bottom-page="bookings">
+    <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+    <span class="bn-label">Bookings</span>
+  </button>
+  <button type="button" class="bn-item bn-center" id="newBookingBtnMobile" aria-label="New booking">
+    <span class="bn-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="bn-label">New</span>
+  </button>
+  <button type="button" class="bn-item" data-bottom-page="payments">
+    <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <span class="bn-label">Payments</span>
+  </button>
+  <button type="button" class="bn-item" id="moreBtn" aria-haspopup="true">
+    <span class="bn-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+    <span class="bn-label">More</span>
+  </button>
+</nav>
+
+<!-- More menu (mobile only) -->
+<div class="more-backdrop" id="moreSheet" hidden>
+  <div class="more-panel" role="menu" aria-label="More">
+    <div class="more-head">
+      <span>More</span>
+      <button type="button" class="close-btn" data-close-more aria-label="Close">&times;</button>
+    </div>
+    <button type="button" class="more-row" data-more-page="customers">
+      <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.7.8 2.8 2.5 2.8 5.1"/></svg></span>
+      <span>Customers</span>
+    </button>
+    <button type="button" class="more-row" data-more-page="reports">
+      <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+      <span>Reports</span>
+    </button>
+    <button type="button" class="more-row" data-more-page="settings">
+      <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+      <span>Settings</span>
+    </button>
+  </div>
+</div>
+
 <main>
   <!-- Dashboard -->
   <section class="page active" id="page-dashboard">

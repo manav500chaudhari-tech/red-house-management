@@ -765,9 +765,20 @@ function showPage(page) {
   var tabs = document.querySelectorAll("#mainTabs button");
   for (var i = 0; i < tabs.length; i++)
     tabs[i].classList.toggle("active", tabs[i].getAttribute("data-page") === page);
+  // mobile bottom bar: customers/reports/settings live under "More"
+  var morePages = ["customers", "reports", "settings"];
+  var bnItems = document.querySelectorAll("#bottomNav .bn-item[data-bottom-page]");
+  for (var k = 0; k < bnItems.length; k++)
+    bnItems[k].classList.toggle("active", bnItems[k].getAttribute("data-bottom-page") === page);
+  var moreBtn = $("moreBtn");
+  if (moreBtn) moreBtn.classList.toggle("active", morePages.indexOf(page) !== -1);
+  var moreRows = document.querySelectorAll("#moreSheet .more-row");
+  for (var m = 0; m < moreRows.length; m++)
+    moreRows[m].classList.toggle("active", moreRows[m].getAttribute("data-more-page") === page);
   var pages = document.querySelectorAll(".page");
   for (var j = 0; j < pages.length; j++)
     pages[j].classList.toggle("active", pages[j].id === "page-" + page);
+  window.scrollTo(0, 0);
 }
 
 function renderAll() {
@@ -785,8 +796,27 @@ function init() {
   renderAll();
 
   $("mainTabs").addEventListener("click", function (e) {
-    var page = e.target.getAttribute("data-page");
-    if (page) showPage(page);
+    var btn = e.target.closest ? e.target.closest("[data-page]") : null;
+    if (btn) showPage(btn.getAttribute("data-page"));
+  });
+
+  // mobile bottom bar + More sheet
+  $("bottomNav").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-bottom-page]") : null;
+    if (btn) showPage(btn.getAttribute("data-bottom-page"));
+  });
+  $("newBookingBtnMobile").addEventListener("click", function () { openBookingForm(null); });
+  $("moreBtn").addEventListener("click", function () { $("moreSheet").hidden = false; });
+  $("moreSheet").addEventListener("click", function (e) {
+    if (e.target === $("moreSheet") || (e.target.closest && e.target.closest("[data-close-more]"))) {
+      $("moreSheet").hidden = true;
+      return;
+    }
+    var row = e.target.closest ? e.target.closest("[data-more-page]") : null;
+    if (row) {
+      $("moreSheet").hidden = true;
+      showPage(row.getAttribute("data-more-page"));
+    }
   });
 
   $("newBookingBtn").addEventListener("click", function () { openBookingForm(null); });
