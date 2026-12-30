@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: red-house-management
+    runtime: static
+    branch: main
+    buildCommand: "true"
+    staticPublishPath: .
