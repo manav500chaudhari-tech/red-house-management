@@ -5,6 +5,8 @@ var STORAGE_KEY = "redHouseDataV1";
 var state = null;
 var bookingFilter = "all";
 var bookingPayFilter = "all";
+var cabinSearchText = "";
+var cabinStatusFilter = "all";
 var checkoutBookingId = null;
 
 // ---------- small helpers ----------
@@ -227,6 +229,25 @@ function activeBookingForCabin(cabinId) {
 function balanceOf(b) { return Math.max(0, b.finalBill - (b.amountReceived || 0)); }
 
 // ---------- dashboard ----------
+// Search by the cabin name saved in Settings (number or name, partial match),
+// or by the customer currently inside an occupied cabin.
+function cabinMatches(cabin, booking) {
+  if (cabinStatusFilter === "free" && booking) return false;
+  if (cabinStatusFilter === "occupied" && !booking) return false;
+  var q = cabinSearchText.trim().toLowerCase();
+  if (!q) return true;
+  var compactQ = q.replace(/\s+/g, "");
+  var cabinName = cabin.name.toLowerCase();
+  if (cabinName.indexOf(q) !== -1) return true;
+  if (cabinName.replace(/\s+/g, "").indexOf(compactQ) !== -1) return true;
+  if (booking) {
+    var customerName = customerById(booking.customerId).name.toLowerCase();
+    if (customerName.indexOf(q) !== -1) return true;
+    if (customerName.replace(/\s+/g, "").indexOf(compactQ) !== -1) return true;
+  }
+  return false;
+}
+
 function renderDashboard() {
   var now = Date.now();
   var occupied = 0, customersToday = {}, todayCollection = 0, pending = 0;
@@ -255,7 +276,27 @@ function renderDashboard() {
 
   $("todayLabel").textContent = fmtDate(now);
 
-  $("cabinGrid").innerHTML = state.cabins.map(function (cabin) {
+  // All / Free / Occupied chips show overall counts, like the summary above
+  var cabinCounts = {
+    "all": state.cabins.length,
+    "free": state.cabins.length - occupied,
+    "occupied": occupied
+  };
+  var cabinLabels = { "all": "All", "free": "Free", "occupied": "Occupied" };
+  var cabinChips = document.querySelectorAll("#cabinStatusFilters button");
+  for (var ci = 0; ci < cabinChips.length; ci++) {
+    var ckey = cabinChips[ci].getAttribute("data-cabin-filter");
+    cabinChips[ci].textContent = cabinLabels[ckey] + " (" + cabinCounts[ckey] + ")";
+    cabinChips[ci].classList.toggle("active", ckey === cabinStatusFilter);
+  }
+  $("cabinSearchClear").hidden = cabinSearchText.length === 0;
+
+  var visibleCabins = state.cabins.filter(function (cabin) {
+    return cabinMatches(cabin, activeBookingForCabin(cabin.id));
+  });
+  $("cabinsEmpty").hidden = visibleCabins.length > 0;
+
+  $("cabinGrid").innerHTML = visibleCabins.map(function (cabin) {
     var b = activeBookingForCabin(cabin.id);
     if (!b) {
       return '<div class="cabin"><div class="name-row"><h3>' + esc(cabin.name) + '</h3>' +
@@ -826,6 +867,30 @@ function init() {
   $("exportCsvBtn").addEventListener("click", exportCsv);
   $("customerSearch").addEventListener("input", renderCustomers);
 
+  // cabin search + All / Free / Occupied filter on the dashboard
+  $("cabinSearch").addEventListener("input", function () {
+    cabinSearchText = $("cabinSearch").value;
+    renderDashboard();
+  });
+  $("cabinSearchClear").addEventListener("click", function () {
+    cabinSearchText = "";
+    $("cabinSearch").value = "";
+    renderDashboard();
+    $("cabinSearch").focus();
+  });
+  $("cabinStatusFilters").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-cabin-filter]") : null;
+    if (!btn) return;
+    cabinStatusFilter = btn.getAttribute("data-cabin-filter");
+    renderDashboard();
+  });
+  $("clearCabinSearch").addEventListener("click", function () {
+    cabinSearchText = "";
+    cabinStatusFilter = "all";
+    $("cabinSearch").value = "";
+    renderDashboard();
+  });
+
   $("bookingFilters").addEventListener("click", function (e) {
     var f = e.target.getAttribute("data-filter");
     if (!f) return;
@@ -854,6 +919,9 @@ function init() {
     if (!confirm("Reset demo data? Bookings made in this demo will be removed.")) return;
     state = seedData();
     saveData();
+    cabinSearchText = "";
+    cabinStatusFilter = "all";
+    $("cabinSearch").value = "";
     $("customerDetail").innerHTML = "";
     renderAll();
     showPage("dashboard");

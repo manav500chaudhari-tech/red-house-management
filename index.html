@@ -85,7 +85,23 @@
       <h2>Cabins</h2>
       <span class="muted" id="todayLabel"></span>
     </div>
+    <div class="cabin-tools">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+        <input type="text" id="cabinSearch" placeholder="Search cabin or customer" autocomplete="off" aria-label="Search cabin or customer">
+        <button type="button" class="search-clear" id="cabinSearchClear" aria-label="Clear search" hidden>&times;</button>
+      </div>
+      <div class="filters cabin-filters" id="cabinStatusFilters" aria-label="Cabin status filter">
+        <button type="button" data-cabin-filter="all" class="active">All</button>
+        <button type="button" data-cabin-filter="free">Free</button>
+        <button type="button" data-cabin-filter="occupied">Occupied</button>
+      </div>
+    </div>
     <div class="cabin-grid" id="cabinGrid"></div>
+    <div class="cabins-empty" id="cabinsEmpty" hidden>
+      <p>No cabins found.</p>
+      <button type="button" class="btn btn-outline" id="clearCabinSearch">Clear search &amp; filter</button>
+    </div>
   </section>
 
   <!-- Bookings -->
