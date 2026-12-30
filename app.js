@@ -4,6 +4,7 @@
 var STORAGE_KEY = "redHouseDataV1";
 var state = null;
 var bookingFilter = "all";
+var bookingPayFilter = "all";
 var checkoutBookingId = null;
 
 // ---------- small helpers ----------
@@ -45,6 +46,18 @@ function esc(text) {
   return String(text == null ? "" : text)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+// keep only digits, up to a fixed length (mobile = 10, age = 2)
+function onlyDigits(value, maxLen) {
+  return String(value == null ? "" : value).replace(/[^0-9]/g, "").slice(0, maxLen);
+}
+function digitsOnlyInput(el, maxLen) {
+  if (!el) return;
+  el.addEventListener("input", function () {
+    var clean = onlyDigits(el.value, maxLen);
+    if (el.value !== clean) el.value = clean;
+  });
 }
 
 // ---------- billing ----------
@@ -166,7 +179,7 @@ function seedData() {
   return {
     settings: {
       businessName: "RED HOUSE",
-      contact: "98765 43210",
+      contact: "9876543210",
       pricing: {
         baseCharge: 300, baseMinutes: 60,
         extraCharge: 100, extraMinutes: 30,
@@ -290,21 +303,60 @@ function statusPill(b) {
   return '<span class="pill ' + cls + '">' + esc(b.paymentStatus) + "</span>";
 }
 
+function inPayFilter(b) {
+  if (bookingPayFilter === "all") return true;
+  return b.status === "completed" && b.paymentStatus === bookingPayFilter;
+}
+
 function renderBookings() {
-  var rows = state.bookings.filter(inFilter)
+  var dateRows = state.bookings.filter(inFilter);
+  var rows = dateRows.filter(inPayFilter)
     .sort(function (a, b) { return b.start - a.start; });
+
+  // counts on the Paid / Unpaid / Partial chips follow the date filter
+  var counts = { "all": dateRows.length, "Paid": 0, "Unpaid": 0, "Partially paid": 0 };
+  dateRows.forEach(function (b) {
+    if (b.status === "completed" && counts.hasOwnProperty(b.paymentStatus)) counts[b.paymentStatus]++;
+  });
+  var labels = { "all": "All", "Paid": "Paid", "Unpaid": "Unpaid", "Partially paid": "Partial" };
+  var chips = document.querySelectorAll("#bookingPayFilters button");
+  for (var i = 0; i < chips.length; i++) {
+    var key = chips[i].getAttribute("data-pay-filter");
+    chips[i].textContent = labels[key] + " (" + counts[key] + ")";
+    chips[i].classList.toggle("active", key === bookingPayFilter);
+  }
+
+  var totalBill = 0, received = 0, pending = 0;
+  rows.forEach(function (b) {
+    if (b.status === "active") {
+      totalBill += calculateBill(b.start, Date.now()).total;
+    } else {
+      totalBill += b.finalBill;
+      received += b.amountReceived || 0;
+      pending += balanceOf(b);
+    }
+  });
+  $("bookingsSummary").innerHTML =
+    "<strong>" + rows.length + (rows.length === 1 ? " booking" : " bookings") + "</strong>" +
+    " &middot; Total bill " + money(totalBill) +
+    " &middot; Received " + money(received) +
+    ' &middot; Pending <span class="' + (pending > 0 ? "pending-amt" : "") + '">' + money(pending) + "</span>";
 
   $("bookingsEmpty").hidden = rows.length > 0;
   $("bookingsBody").innerHTML = rows.map(function (b) {
     var end = b.end || Date.now();
-    return "<tr><td>#" + b.id + "</td><td>" + esc(customerById(b.customerId).name) + "</td>" +
-      "<td>" + esc(cabinById(b.cabinId).name) + "</td>" +
-      "<td>" + fmtDateTime(b.start) + "</td>" +
-      "<td>" + (b.end ? fmtTime(b.end) : "-") + "</td>" +
-      "<td>" + fmtDuration(end - b.start) + "</td>" +
-      "<td>" + (b.status === "active" ? money(calculateBill(b.start, end).total) : money(b.finalBill)) + "</td>" +
-      "<td>" + statusPill(b) + "</td>" +
-      '<td><button class="btn btn-small" data-view-booking="' + b.id + '">View</button></td></tr>';
+    var c = customerById(b.customerId);
+    var bill = b.status === "active" ? calculateBill(b.start, end).total : b.finalBill;
+    return "<tr>" +
+      '<td data-label="ID">#' + b.id + "</td>" +
+      '<td data-label="Customer"><span class="cust-name">' + esc(c.name) + '</span><span class="cell-sub">' + esc(c.mobile) + "</span></td>" +
+      '<td data-label="Cabin">' + esc(cabinById(b.cabinId).name) + "</td>" +
+      '<td data-label="In">' + fmtDate(b.start) + '<span class="cell-sub">' + fmtTime(b.start) + "</span></td>" +
+      '<td data-label="Out">' + (b.end ? fmtTime(b.end) : '<span class="muted">Still inside</span>') + "</td>" +
+      '<td data-label="Time">' + fmtDuration(end - b.start) + "</td>" +
+      '<td data-label="Bill" class="bill-cell">' + money(bill) + (b.status === "active" ? '<span class="cell-sub">so far</span>' : "") + "</td>" +
+      '<td data-label="Payment">' + statusPill(b) + "</td>" +
+      '<td class="view-cell"><button class="btn btn-small" data-view-booking="' + b.id + '">View</button></td></tr>';
   }).join("");
 }
 
@@ -548,14 +600,16 @@ function openBookingForm(preselectedCabinId) {
 function startBooking(event) {
   event.preventDefault();
   var name = $("bkName").value.trim();
+  $("bkAge").value = onlyDigits($("bkAge").value, 2);
+  $("bkMobile").value = onlyDigits($("bkMobile").value, 10);
   var age = Number($("bkAge").value);
-  var mobile = $("bkMobile").value.trim();
+  var mobile = $("bkMobile").value;
   var cabinId = Number($("bkCabin").value);
   var error = $("bookingError");
 
   if (!name) { error.textContent = "Please enter the customer name."; return; }
   if (!/^[0-9]{10}$/.test(mobile)) { error.textContent = "Mobile number should be 10 digits."; return; }
-  if (!age || age < 18) { error.textContent = "Customer must be 18 or above. Please check ID before booking."; return; }
+  if (!age || age < 18) { error.textContent = "Age should be 18 or above (2 digits). Please check ID before booking."; return; }
   if (activeBookingForCabin(cabinId)) { error.textContent = "That cabin is already occupied. Pick another cabin."; return; }
 
   var start = $("bkStart").value ? new Date($("bkStart").value).getTime() : Date.now();
@@ -614,13 +668,22 @@ function openCheckout(bookingId) {
   $("checkoutForm").reset();
   $("coAdjustment").value = 0;
 
+  var c = customerById(b.customerId);
+  var now = Date.now();
   $("checkoutBody").innerHTML =
+    '<div class="checkout-summary">' +
+      '<div class="cs-head"><span class="cs-name">' + esc(c.name) + "</span>" +
+      '<span class="badge busy">' + esc(cabinById(b.cabinId).name) + "</span></div>" +
+      '<div class="info-grid">' +
+        '<div><span class="info-label">Mobile</span><span class="info-value">' + esc(c.mobile) + "</span></div>" +
+        '<div><span class="info-label">Age / People</span><span class="info-value">' + c.age + " yrs &middot; " + b.people + "</span></div>" +
+        '<div><span class="info-label">In</span><span class="info-value">' + fmtTime(b.start) + '<span class="cell-sub">' + fmtDate(b.start) + "</span></span></div>" +
+        '<div><span class="info-label">Out (now)</span><span class="info-value">' + fmtTime(now) + '<span class="cell-sub">' + fmtDate(now) + "</span></span></div>" +
+        '<div><span class="info-label">Total time</span><span class="info-value">' + fmtDuration(now - b.start) +
+          ' <span class="cs-timer" data-timer-start="' + b.start + '">' + fmtTimer(now - b.start) + "</span></span></div>" +
+        '<div><span class="info-label">ID verified</span><span class="info-value">' + (b.idVerified ? "Yes" : "No") + "</span></div>" +
+      "</div></div>" +
     '<div class="bill-lines">' +
-    '<div class="row"><span>Customer</span><strong>' + esc(customerById(b.customerId).name) + "</strong></div>" +
-    '<div class="row"><span>Cabin</span><span>' + esc(cabinById(b.cabinId).name) + "</span></div>" +
-    '<div class="row"><span>In</span><span>' + fmtDateTime(b.start) + "</span></div>" +
-    '<div class="row"><span>Out</span><span>' + fmtDateTime(Date.now()) + "</span></div>" +
-    '<div class="row"><span>Total time</span><span>' + fmtDuration(Date.now() - b.start) + "</span></div>" +
     '<div class="row"><span>Base charge (first ' + p.baseMinutes + ' min)</span><span>' + money(bill.baseCharge) + "</span></div>" +
     '<div class="row"><span>Extra time' + (bill.slabs ? " (" + bill.slabs + " x " + p.extraMinutes + " min)" : "") + '</span><span>' + money(bill.extraCharge) + "</span></div>" +
     "</div>";
@@ -685,9 +748,12 @@ function showBookingDetail(bookingId) {
     if (balanceOf(b) > 0) lines.push(["Balance pending", money(balanceOf(b))]);
   }
 
-  $("detailBody").innerHTML = '<div class="bill-lines">' + lines.map(function (row) {
-    return '<div class="row"><span>' + row[0] + "</span><strong>" + esc(row[1]) + "</strong></div>";
-  }).join("") + "</div>";
+  $("detailBody").innerHTML =
+    '<div class="checkout-summary">' +
+      '<div class="cs-head"><span class="cs-name">' + esc(c.name) + "</span>" + statusPill(b) + "</div>" +
+      '<div class="info-grid">' + lines.map(function (row) {
+        return '<div><span class="info-label">' + row[0] + '</span><span class="info-value">' + esc(row[1]) + "</span></div>";
+      }).join("") + "</div></div>";
   $("detailModal").hidden = false;
 }
 
@@ -736,6 +802,17 @@ function init() {
       btns[i].classList.toggle("active", btns[i].getAttribute("data-filter") === f);
     renderBookings();
   });
+
+  $("bookingPayFilters").addEventListener("click", function (e) {
+    var f = e.target.getAttribute("data-pay-filter");
+    if (!f) return;
+    bookingPayFilter = f;
+    renderBookings();
+  });
+
+  digitsOnlyInput($("bkMobile"), 10);
+  digitsOnlyInput($("bkAge"), 2);
+  digitsOnlyInput($("setContact"), 10);
 
   $("coAdjustment").addEventListener("input", refreshCheckoutFinal);
   $("coStatus").addEventListener("change", refreshCheckoutFinal);

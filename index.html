@@ -53,15 +53,22 @@
         <button type="button" data-filter="all" class="active">All</button>
       </div>
     </div>
-    <div class="table-wrap">
-      <table>
+    <div class="filters pay-filters" id="bookingPayFilters">
+      <button type="button" data-pay-filter="all" class="active">All</button>
+      <button type="button" data-pay-filter="Paid">Paid</button>
+      <button type="button" data-pay-filter="Unpaid">Unpaid</button>
+      <button type="button" data-pay-filter="Partially paid">Partial</button>
+    </div>
+    <p class="bookings-summary" id="bookingsSummary"></p>
+    <div class="table-wrap bookings-wrap">
+      <table class="bookings-table">
         <thead>
           <tr><th>ID</th><th>Customer</th><th>Cabin</th><th>In</th><th>Out</th><th>Time</th><th>Bill</th><th>Payment</th><th></th></tr>
         </thead>
         <tbody id="bookingsBody"></tbody>
       </table>
     </div>
-    <p class="muted" id="bookingsEmpty" hidden>No bookings in this period.</p>
+    <p class="muted" id="bookingsEmpty" hidden>No bookings match this filter.</p>
   </section>
 
   <!-- Customers -->
@@ -121,7 +128,7 @@
         <input type="text" id="setBusinessName" required>
       </label>
       <label>Contact number
-        <input type="text" id="setContact" placeholder="e.g. 98765 43210">
+        <input type="tel" id="setContact" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digit number">
       </label>
 
       <h3>Charges</h3>
@@ -175,13 +182,13 @@
       </label>
       <div class="form-grid">
         <label>Age *
-          <input type="number" id="bkAge" min="1" max="110" placeholder="Age" required>
+          <input type="text" id="bkAge" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" placeholder="e.g. 24" autocomplete="off" required>
         </label>
         <label>Mobile number *
-          <input type="tel" id="bkMobile" maxlength="10" placeholder="10 digit number" required>
+          <input type="tel" id="bkMobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digit number" autocomplete="off" required>
         </label>
         <label>Number of people
-          <input type="number" id="bkPeople" min="1" max="20" value="2">
+          <input type="number" id="bkPeople" inputmode="numeric" min="1" max="20" value="2">
         </label>
         <label>Cabin *
           <select id="bkCabin" required></select>
