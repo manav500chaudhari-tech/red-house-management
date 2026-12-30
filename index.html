@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RED HOUSE - Cabin Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">RH</div>
+    <div>
+      <h1 id="businessTitle">RED HOUSE</h1>
+      <p>Cabin booking &amp; billing</p>
+    </div>
+  </div>
+  <button class="btn btn-red" id="newBookingBtn" type="button">+ New Booking</button>
+</header>
+
+<div class="demo-strip">DEMO DATA - sample customers and bookings for showing the software. Not real records.</div>
+
+<nav class="tabs" id="mainTabs">
+  <button type="button" data-page="dashboard" class="active">Dashboard</button>
+  <button type="button" data-page="bookings">Bookings</button>
+  <button type="button" data-page="customers">Customers</button>
+  <button type="button" data-page="payments">Payments</button>
+  <button type="button" data-page="reports">Reports</button>
+  <button type="button" data-page="settings">Settings</button>
+</nav>
+
+<main>
+  <!-- Dashboard -->
+  <section class="page active" id="page-dashboard">
+    <div class="summary" id="summaryStrip"></div>
+    <div class="section-head">
+      <h2>Cabins</h2>
+      <span class="muted" id="todayLabel"></span>
+    </div>
+    <div class="cabin-grid" id="cabinGrid"></div>
+  </section>
+
+  <!-- Bookings -->
+  <section class="page" id="page-bookings">
+    <div class="section-head">
+      <h2>Bookings</h2>
+      <div class="filters" id="bookingFilters">
+        <button type="button" data-filter="today">Today</button>
+        <button type="button" data-filter="yesterday">Yesterday</button>
+        <button type="button" data-filter="week">This week</button>
+        <button type="button" data-filter="month">This month</button>
+        <button type="button" data-filter="all" class="active">All</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Customer</th><th>Cabin</th><th>In</th><th>Out</th><th>Time</th><th>Bill</th><th>Payment</th><th></th></tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="bookingsEmpty" hidden>No bookings in this period.</p>
+  </section>
+
+  <!-- Customers -->
+  <section class="page" id="page-customers">
+    <div class="section-head">
+      <h2>Customers</h2>
+      <input type="search" id="customerSearch" placeholder="Search name or mobile number">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Mobile</th><th>Age</th><th>Visits</th><th>Total spent</th><th>Last visit</th></tr>
+        </thead>
+        <tbody id="customersBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="customersEmpty" hidden>No customer found.</p>
+    <div id="customerDetail"></div>
+  </section>
+
+  <!-- Payments -->
+  <section class="page" id="page-payments">
+    <div class="section-head"><h2>Payments</h2></div>
+    <div class="summary" id="paymentSummary"></div>
+    <h3 class="sub-head">Pending payments</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Customer</th><th>Cabin</th><th>Date</th><th>Bill</th><th>Received</th><th>Balance</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="paymentsBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="paymentsEmpty" hidden>Nothing pending. All bills are cleared.</p>
+  </section>
+
+  <!-- Reports -->
+  <section class="page" id="page-reports">
+    <div class="section-head">
+      <h2>Reports</h2>
+      <button class="btn" id="exportCsvBtn" type="button">Export CSV</button>
+    </div>
+    <div class="summary" id="reportSummary"></div>
+    <h3 class="sub-head">Last 7 days collection</h3>
+    <div class="chart" id="weekChart"></div>
+    <h3 class="sub-head">Cabin usage</h3>
+    <div id="cabinUsage"></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="page" id="page-settings">
+    <div class="section-head"><h2>Settings</h2></div>
+
+    <form id="settingsForm" class="settings-box">
+      <h3>Business</h3>
+      <label>Business name
+        <input type="text" id="setBusinessName" required>
+      </label>
+      <label>Contact number
+        <input type="text" id="setContact" placeholder="e.g. 98765 43210">
+      </label>
+
+      <h3>Charges</h3>
+      <div class="form-grid">
+        <label>Base charge (Rs.)
+          <input type="number" id="setBaseCharge" min="0" step="10" required>
+        </label>
+        <label>Base time (minutes)
+          <input type="number" id="setBaseMinutes" min="1" step="5" required>
+        </label>
+        <label>Extra time charge (Rs.)
+          <input type="number" id="setExtraCharge" min="0" step="10" required>
+        </label>
+        <label>Extra time slab (minutes)
+          <input type="number" id="setExtraMinutes" min="1" step="5" required>
+        </label>
+        <label>Grace period (minutes)
+          <input type="number" id="setGrace" min="0" step="1" required>
+        </label>
+        <label>Minimum charge (Rs.)
+          <input type="number" id="setMinimum" min="0" step="10" required>
+        </label>
+      </div>
+      <p class="muted small" id="pricingNote"></p>
+
+      <h3>Cabin names</h3>
+      <div class="form-grid" id="cabinNameInputs"></div>
+
+      <button class="btn btn-red" type="submit">Save settings</button>
+      <span class="saved-msg" id="settingsSaved"></span>
+    </form>
+
+    <div class="settings-box danger-box">
+      <h3>Demo data</h3>
+      <p class="muted">This copy is running with sample data saved in this browser only. Resetting will remove bookings made during the demo and bring back the original sample data.</p>
+      <button class="btn btn-outline" id="resetDemoBtn" type="button">Reset Demo Data</button>
+    </div>
+  </section>
+</main>
+
+<!-- New booking -->
+<div class="modal-backdrop" id="bookingModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>New Booking</h2>
+      <button type="button" class="close-btn" data-close="bookingModal">&times;</button>
+    </div>
+    <form id="bookingForm">
+      <label>Customer name *
+        <input type="text" id="bkName" placeholder="Full name" required>
+      </label>
+      <div class="form-grid">
+        <label>Age *
+          <input type="number" id="bkAge" min="1" max="110" placeholder="Age" required>
+        </label>
+        <label>Mobile number *
+          <input type="tel" id="bkMobile" maxlength="10" placeholder="10 digit number" required>
+        </label>
+        <label>Number of people
+          <input type="number" id="bkPeople" min="1" max="20" value="2">
+        </label>
+        <label>Cabin *
+          <select id="bkCabin" required></select>
+        </label>
+      </div>
+      <label>Start time
+        <input type="datetime-local" id="bkStart">
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="bkIdVerified">
+        ID checked by staff (age verified)
+      </label>
+      <p class="form-error" id="bookingError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close="bookingModal">Cancel</button>
+        <button type="submit" class="btn btn-red">Start Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- End booking / bill -->
+<div class="modal-backdrop" id="checkoutModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>End Booking - Bill</h2>
+      <button type="button" class="close-btn" data-close="checkoutModal">&times;</button>
+    </div>
+    <div id="checkoutBody"></div>
+    <form id="checkoutForm">
+      <div class="form-grid">
+        <label>Discount / adjustment (Rs.)
+          <input type="number" id="coAdjustment" value="0" step="10">
+        </label>
+        <label>Reason (if any)
+          <input type="text" id="coReason" placeholder="e.g. regular customer">
+        </label>
+        <label>Payment method
+          <select id="coMethod">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Payment status
+          <select id="coStatus">
+            <option>Paid</option>
+            <option>Unpaid</option>
+            <option>Partially paid</option>
+          </select>
+        </label>
+      </div>
+      <label id="coReceivedRow" hidden>Amount received (Rs.)
+        <input type="number" id="coReceived" min="0" step="10">
+      </label>
+      <p class="final-line">Final bill: <strong id="coFinal">Rs. 0</strong></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close="checkoutModal">Back</button>
+        <button type="submit" class="btn btn-red">Close Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Booking details -->
+<div class="modal-backdrop" id="detailModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Booking Details</h2>
+      <button type="button" class="close-btn" data-close="detailModal">&times;</button>
+    </div>
+    <div id="detailBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-close="detailModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
