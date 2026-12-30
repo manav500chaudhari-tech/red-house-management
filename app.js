@@ -381,9 +381,11 @@ function renderCustomers() {
   $("customersEmpty").hidden = list.length > 0;
   $("customersBody").innerHTML = list.map(function (c) {
     var s = customerStats(c.id);
-    return '<tr class="clickable" data-customer="' + c.id + '"><td>' + esc(c.name) + "</td>" +
-      "<td>" + esc(c.mobile) + "</td><td>" + c.age + "</td><td>" + s.visits + "</td>" +
-      "<td>" + money(s.spent) + "</td><td>" + (s.last ? fmtDate(s.last) : "-") + "</td></tr>";
+    return '<tr class="clickable" data-customer="' + c.id + '">' +
+      '<td data-label="Name"><span class="cust-name">' + esc(c.name) + "</span></td>" +
+      '<td data-label="Mobile">' + esc(c.mobile) + '</td><td data-label="Age">' + c.age + "</td>" +
+      '<td data-label="Visits">' + s.visits + '</td><td data-label="Total spent" class="bill-cell">' + money(s.spent) + "</td>" +
+      '<td data-label="Last visit">' + (s.last ? fmtDate(s.last) : "-") + "</td></tr>";
   }).join("");
 }
 
@@ -395,11 +397,11 @@ function showCustomerDetail(customerId) {
     .sort(function (a, b) { return b.start - a.start; });
 
   var rows = history.map(function (b) {
-    return "<tr><td>#" + b.id + "</td><td>" + esc(cabinById(b.cabinId).name) + "</td>" +
-      "<td>" + fmtDateTime(b.start) + "</td>" +
-      "<td>" + fmtDuration((b.end || Date.now()) - b.start) + "</td>" +
-      "<td>" + (b.status === "active" ? "Running" : money(b.finalBill)) + "</td>" +
-      "<td>" + statusPill(b) + "</td></tr>";
+    return '<tr><td data-label="ID">#' + b.id + '</td><td data-label="Cabin">' + esc(cabinById(b.cabinId).name) + "</td>" +
+      '<td data-label="In">' + fmtDateTime(b.start) + "</td>" +
+      '<td data-label="Time">' + fmtDuration((b.end || Date.now()) - b.start) + "</td>" +
+      '<td data-label="Bill" class="bill-cell">' + (b.status === "active" ? "Running" : money(b.finalBill)) + "</td>" +
+      '<td data-label="Payment">' + statusPill(b) + "</td></tr>";
   }).join("");
 
   $("customerDetail").innerHTML =
@@ -430,11 +432,12 @@ function renderPayments() {
 
   $("paymentsEmpty").hidden = pendingList.length > 0;
   $("paymentsBody").innerHTML = pendingList.map(function (b) {
-    return "<tr><td>#" + b.id + "</td><td>" + esc(customerById(b.customerId).name) + "</td>" +
-      "<td>" + esc(cabinById(b.cabinId).name) + "</td><td>" + fmtDate(b.end) + "</td>" +
-      "<td>" + money(b.finalBill) + "</td><td>" + money(b.amountReceived || 0) + "</td>" +
-      "<td>" + money(balanceOf(b)) + "</td><td>" + statusPill(b) + "</td>" +
-      '<td><button class="btn btn-small" data-mark-paid="' + b.id + '">Mark paid</button></td></tr>';
+    return '<tr><td data-label="ID">#' + b.id + '</td><td data-label="Customer"><span class="cust-name">' +
+      esc(customerById(b.customerId).name) + "</span></td>" +
+      '<td data-label="Cabin">' + esc(cabinById(b.cabinId).name) + '</td><td data-label="Date">' + fmtDate(b.end) + "</td>" +
+      '<td data-label="Bill" class="bill-cell">' + money(b.finalBill) + '</td><td data-label="Received">' + money(b.amountReceived || 0) + "</td>" +
+      '<td data-label="Balance" class="bill-cell">' + money(balanceOf(b)) + '</td><td data-label="Status">' + statusPill(b) + "</td>" +
+      '<td class="view-cell"><button class="btn btn-small" data-mark-paid="' + b.id + '">Mark paid</button></td></tr>';
   }).join("");
 }
 
